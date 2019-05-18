@@ -28,19 +28,82 @@ This section applies to SuSE, OpenSuSE, and other modern derivations of SuSE wit
 5. Check _/var/log/apache2/error_log_ for error messages.
 
 ## Red Hat with Apache 2.x
-This section applies to more recent Red Hat systems, such as Red Hat Enterprise Linux 3.0 or 4.0 with httpd-2.0 installed.
+This section applies to more recent Red Hat systems with httpd-2.0 installed.
 
 1. Use the following command to install the RPMs:
 
-# rpm -Uvh mod_auth_vas-http20-3.6.8.4.i386.rpm
+   ```# rpm -Uvh mod_auth_vas-http20-3.6.8.4.i386.rpm```
 2. If you have not created a HTTP service account, do so now:
 
-# /opt/quest/sbin/setup-mod_auth_vas
+   ```# /opt/quest/sbin/setup-mod_auth_vas```
 3. Either:
 
-edit /etc/httpd/conf.d/auth_vas.conf and specify the protected directories (details),
-or create .htaccess files in the directories to protect (details.)
+   * edit /etc/httpd/conf.d/auth_vas.conf and specify the protected directories (details),
+   * or create .htaccess files in the directories to protect (details.)
 4. Finally, activate the module by starting or restarting the web server.
 
-# /etc/init.d/httpd restart
-5. Check /var/log/httpd/error_log for error messages.
+   ```# /etc/init.d/httpd restart```
+5. Check _/var/log/httpd/error_log_ for error messages.
+
+# Installing _mod_auth_vas_ from source
+This section applies to any system where an Apache web server, or derivative, is installed.
+
+1. Prerequisites:
+   * Quest Authentication Services 3.0 or later
+   * the Quest Authentication Services developer kit _vasdev_ (found in the SDK directory on the Authentication Services CD)
+   * a C compiler (e.g. **gcc**)
+   * Your Apache HTTPD's extension tool (look for a program called apxs or apxs2)
+   * **make**. GNU make is necessary to create a platform-native package (such as an RPM). Otherwise any sane version of make will be fine.
+2.  Download the source package, mod_auth_vas-[version].tar.gz
+3.  Unpack and build the source package:
+   ```
+   $ gzip -dc < mod_auth_vas-3.6.8.4.tar.gz | tar fx -
+   $ cd mod_auth_vas-3.6.8.4
+   $ ./configure
+   $ make
+   ```
+
+   If this step fails, please double-check that you have all the required software listed in the earlier steps. You may need to provide the path to apxs explicitly with the --with-apxs option to configure.
+
+4. If your operating system uses dpkg (deb) or RPM packages, you can build a native package by running:
+   `$ make package`
+The package will be built and put in the pkg directory, then you can install it with the appropriate command, eg. dpkg -i pkg/*.deb or rpm -i pkg/*.rpm . Otherwise install the module directly:
+   `# make install`
+5. Enable the module:
+
+   **If you built & installed a package** then the module will have been enabled automatically.
+   **If you installed the module manually** you can enable it by adding:
+   `LoadModule auth_vas_module /path/to/apache/modules/mod_auth_vas.so` to your Apache config. You can find the module path by running apxs -q LIBEXECDIR . This LoadModule line should be added after the existing LoadModule lines to avoid a possible conflict between the system's libgcc_s.so and Quest Authentication Services' libgcc_s.so.
+
+6. Run the setup script. This will create the service account in Active Directory and set it up for use with mod_auth_vas, as well as checking that the local keytab file is usable by the Apache server:
+   `# /opt/quest/sbin/setup-mod_auth_vas`
+
+   You may need to use the -a and -c options to specify the location of apxs and Apache's config file. Run /opt/quest/sbin/setup-mod_auth_vas -h for details. It is safe to run setup-mod_auth_vas more than once, for example to review the state of the service account.
+
+7. Restart the Apache server. (Usually _/etc/init.d/httpd restart_ or _/etc/init.d/apache2 restart_)
+As the source is available, you are free to modify and enhance the module. If you extend _mod_auth_vas_ in a way that is likely to be useful to other Authentication Services users, please submit a pull request!
+
+## Compiling for Oracle HTTP Server
+When running the **configure** script, it is likely that the compiler reported by **apxs** will not work. In that case, re-run **./configure** with CC=gcc at the end of the command-line to override the choice of compiler:
+
+   `$ ./configure CC=gcc`
+
+If you get an error that strict.pm is not found when running **apxs**, consider changing the * apxs script (Apache/Apache/bin/apxs) to use the system's perl instead of Oracle's bundled **perl** by changing the first line of the **apxs** script to
+
+   `#!/usr/bin/perl`
+
+(or wherever your system's **perl** program is).
+
+If you get an error loading libdms2.so when starting httpd, set the LD_LIBRARY_PATH environment variable to your ORACLE_HOME/lib directory.
+
+# Installing on a server that is not joined to the domain
+Running on a server that is not joined to the same domain is not a supported configuration for mod_auth_vas. mod_auth_vas is designed to work on a machine that is joined to the same domain, however many configurations (such as a simple "Require valid-user") usually do work on a machine that is joined to another, untrusted domain or not joined at all. If it does work you might find that some operations are slow or cause more network traffic than when run on a server that is joined to the same domain.
+
+To install _mod_auth_vas_ on a machine that is not joined to the domain, the domain must be set in _/etc/opt/quest/vas/vas.conf_ by adding a line in the "[libdefaults]" section like so:
+
+```
+[libdefaults]
+  default_realm = EXAMPLE.COM
+```
+
+This should be done before executing the **setup-mod_auth_vas** script. All other installation steps are the same, including the requirement of having the Authentication Services package(s) installed.
