@@ -1,5 +1,5 @@
-mod_auth_vas is an authentication and authorization module for use with the [Apache web server](http://httpd.apache.org/). Derivatives including [IBM HTTP Server](http://www-306.ibm.com/software/webservers/httpservers/) and [Oracle HTTP Server](http://www.oracle.com/technetwork/middleware/webtier/overview/index.html#OHS) are also supported.
+# Apache 2.2 web server
+Access control with integrated authentication for the Apache 2.2 and older HTTP server
 
-The module uses [Quest Authentication Services (QAS)](http://www.quest.com/Authentication-Services/) to implement the HTTP SPNEGO protocol which provides passwordless authentication on web servers with optional fallback to password authentication. In effect, mod_auth_vas allows the Apache web server to perform Windows Integrated Authentication (single sign-on).
-
-Browsers that can authenticate using SPNEGO automatically (without prompting for a password) include [Internet Explorer](http://microsoft.com/windows/ie), [Firefox](http://www.mozilla.org/en-US/firefox/new/), [Safari](http://www.apple.com/safari/) and [Google Chrome](https://www.google.com/intl/en/chrome/browser/). 
+# Apache 2.4 web server
+Access control with integrated authentication for the Apache 2.4 and newer HTTP server. This version is not backwards compatible with older versions of the Apache HTTP server.
