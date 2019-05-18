@@ -1,4 +1,4 @@
-# mod_auth_vas_
+# mod_auth_vas
 Access control with integrated authentication for the Apache 2.2 and older HTTP server
 
 # mod_auth_vas4
