@@ -205,4 +205,84 @@ Translates usernames in the _REMOTE_USER_ variable to their local names. The def
 
 ###### AuthVasNTLMErrorDocument _[ default | message | document ]_
 
-_mod_auth_vas_ provides a built-in error page to clients that try NTLM authentication. The error page contains some hints on browser configuration. It can be overridden in a per-directory context in a similar way to Apache's **ErrorDocument** option, namely by specifying a custom error message or URL. For example:
+_mod_auth_vas_ provides a built-in error page to clients that try NTLM authentication. The error page contains some hints on browser configuration. It can be overridden in a per-directory context in a similar way to Apache's [ErrorDocument](http://httpd.apache.org/docs/2.2/mod/core.html#ErrorDocument)option, namely by specifying a custom error message or URL. For example:
+
+```
+AuthVasNTLMErrorDocument default
+AuthVasNTLMErrorDocument "NTLM not supported" 
+AuthVasNTLMErrorDocument /errors/ntlm.html
+```
+
+We recommend configuring your own site-specific document that covers the most likely solutions for your users. Don't forget to make the error page accessible by unauthenticated users. Use a `<Files>` container with **Satisfy any** to make exceptions, or store it in an unprotected directory. (_Since mod_auth_vas 3.5.0_)
+
+###### AuthVasRemoteUserMap _[ default | local | ldap-attr attr ]_
+
+Determines how the _REMOTE_USER_ variable should be set. The parameter has the following meaning
+
+* default: the user's Kerberos principal name (sAMAccountName@REALM, eg. john@EXAMPLE.COM)
+* local: A local representation of the user. This means the canonical local username if they belong to the same realm, or the user's full Kerberos principal name for cross-realm users. All authenticated users regardless of Unix-enablement will be localized in this manner.
+* ldap-attr _attr_: Any LDAP attribute fetched from the authenticated user's Active Directory user object. The following attributes are usually resolved from the Authentication Services cache and do not cause LDAP traffic:
+   * userPrincipalName
+   * sAMAccountName
+   * distinguishedName
+   * objectSid
+   * uidNumber
+   * gidNumber
+Other LDAP attributes will cause LDAP traffic for each request.
+
+(_Since mod_auth_vas 3.5.0_)
+
+###### AuthVasSuexecAsRemoteUser _[On|Off]_
+
+Configures mod_suexec to execute CGI scripts as the remote authenticated user. This option overrides _mod_suexec_'s [SuexecUserGroup](http://httpd.apache.org/docs/2.2/mod/mod_suexec.html#SuexecUserGroup) directive (which can only be specified per-server and not per-directory). If mod_suexec is not loaded, this option has no effect. 
+
+The default setting is **Off**. 
+
+This option was added in mod_auth_vas 3.5.0. Prior to that, mod_auth_vas behaved as if this option was **On**.
+
+###### AuthVasUseBasic _[On|Off]_
+
+Enables/disables use of the Basic authentication fallback when the web browser/client does not understand the reply header `WWW-Authenticate: Negotiate`. When enabled, a second reply header is sent to the client: `WWW-Authenticate: basic`. This is sufficient for some browsers to prompt the user for their login name and password, and retry using Basic authentication. If the web server is not using SSL (HTTPS), then **the user's password will be visible on the network**. This configuration inherits its settings from parent directories. The initial setting is **Off**.
+
+###### AuthVasUseNegotiate _[ On | Off | subnet... ]_
+
+Enables/disables use of Negotiate authentication (SPNEGO). This configuration inherits its settings from parent directories. The initial setting is **On**. 
+
+Negotiate authentication can be enabled on a subnet-specific basis by specifying a list of subnets instead of On or Off. Subnets are specified in the network/mask notation. The optional /mask can be an IP address or the number-of-bits (CIDR notation). If left out, the mask is assumed to be /32 for IPv4 or /128 for IPv6, that is, exact IP address matching is performed. Multiple subnets may be specified, separated by spaces. Examples of directive use:
+
+```
+AuthVasUseNegotiate On
+AuthVasUseNegotiate Off
+AuthVasUseNegotiate 10.0.0.0/8 127.0.0.0/255.0.0.0
+```
+
+Examples of valid subnet expressions (IPv6 only available on Apache 2):
+
+```
+127.0.0.1
+127.0.0.0/8
+127.0.0.0/255.0.0.0
+::/128
+fe80::/ffff::
+```
+
+The **AuthVasUseNegotiate** option can be used on machines that serve both internal (Kerberos-capable) and external clients.
+
+Support for subnet-specific Negotiation was added in mod_auth_vas 3.5.0. Prior to that it could only be On or Off.
+
+###### Require user _upn..._
+
+Causes the authorization phase to succeed if the authenticated user principal name matches any of the given user principal names. An example of a user principal name is john@EXAMPLE.COM. Each _upn _may also be a simple username, in which case the default realm (see **AuthVasDefaultRealm**) will be automatically appended.
+
+###### Require group _group..._
+
+Causes the authorization phase to succeed if the authenticated user is a member of any of the Active Directory groups named. Group names containing spaces should be quoted with double quotes.
+
+###### Require unix-group _group..._
+
+Causes the authorization phase to succeed if the authenticated user is a member of any of the unix groups. (_Since mod_auth_vas 3.3.0_)
+
+###### Require container _dn..._
+Causes the authorization phase to succeed if the authenticated user is within any of the given Active Directory containers named by the distinguished name _dn_. Normally, these are organizational unit names expressed as X.500 distinguished names. For example:
+
+```Require container "cn=Employees, dc=example, dc=com"```
