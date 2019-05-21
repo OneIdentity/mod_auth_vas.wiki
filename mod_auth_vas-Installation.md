@@ -113,5 +113,75 @@ This should be done before executing the **setup-mod_auth_vas** script. All othe
 After installing mod_auth_vas, you now need to configure the web server to enable it for authentication and authorization on the resources you want protected. The next sections detail this process.
 
 ###  Per-server configuration
-_mod_auth_vas_ understands the following directives when they are used in the httpd.conf file's global and/or <VirtualHost> sections.
 
+_mod_auth_vas_ understands the following directives when they are used in the _httpd.conf_ file's global and/or `<VirtualHost>` sections.
+
+**AuthVasApiDebugLevel _level_**
+
+Debug verbosity levels for the Authentication Services API logging. Debug will be written out to system log under the name mod_auth_vas. Debug levels 0-6. Debug level 3 or higher will include nested logging when an error occurs from the LDAP or KRB5 layers of the API. The default is level 0. (_Since mod_auth_vas 3.6.8.2_)
+
+**AuthVasCacheSize _size_**
+
+The number of user objects to keep in mod_auth_vas's user cache. The default is 200. (Since mod_auth_vas 3.6.0)
+
+**AuthVasCacheExpire _time_**
+
+The amount of time (in seconds) after which cached user objects shall be expired from mod_auth_vas's user cache. The default is 60 seconds. (Since mod_auth_vas 3.6.0)
+
+**AuthVasNegGroupCacheSize _size_**
+
+The number of user objects to keep in mod_auth_vas's negative group cache. The default is 200. (Since mod_auth_vas 3.6.8.4)
+
+**AuthVasNegGroupCacheExpire _time_**
+
+The amount of time (in seconds) after which cached invalid group objects shall be expired from mod_auth_vas's negative group cache. The default is 60 seconds. (Since mod_auth_vas 3.6.8.4)
+
+**AuthVasDefaultRealm _realm_**
+
+Changes the default Active Directory domain to assume when matching usernames with Require user. The domain defaults to the realm to which the host is joined. The domain is also displayed to users when Basic authentication is being used. Defaults to the domain that Quest Authentication Services is currently using to join the web server host to Active Directory. 
+Note: An Active Directory 'domain' is the same as a Kerberos 'realm', and is usually written in uppercase, e.g EXAMPLE.COM. Active Directory domains should not be confused with DNS domains, although they're usually closely related.
+
+**AuthVasKeytabFile _path_**
+
+The keytab file containing the server's Kerberos credentials. If not set, it is automatically derived from the AuthVasServerPrincipal — usually /etc/opt/quest/vas/HTTP.keytab. (Since mod_auth_vas 3.6.0)
+
+**AuthVasServerPrincipal _principal_**
+
+Changes the user principal name (LDAP userPrincipalName) used by the web server. Defaults to HTTP/ which Quest Authentication Services expands to HTTP/hostname@realm, where hostname is the local machine's fully-qualified domain name, and realm is the realm (or domain) to which the host is joined. Normally this directive is not needed.
+
+This option first appeared in version 3.6.0. It was previously called AuthVasServicePrincipal, but its meaning changed and the name became misleading. The old name is still supported.
+
+A HTTP/ service key is necessary for your web server to engage in an SPNEGO exchange. The secret key is kept in two places: in a file accessible to the web server and in a host-based service account object inside the Active Directory server. The easiest way to create the service account and key is to use the **setup-mod_auth_vas** command on the web server:
+
+`# /opt/quest/sbin/setup-mod_auth_vas`
+
+Alternatively you can invoke vastool manually:
+
+`# vastool service create HTTP/`
+
+The above command creates the file _/etc/opt/quest/vas/HTTP.keytab_, which you should immediately **chmod**or **chown**so that the Apache web server can read it. The recommended permissions on the file are such that only the web server group can read it:
+
+`-rw-r----- 1 root apache 5600 Oct  4 09:28 /etc/opt/quest/vas/HTTP.keytab`
+
+### Per-directory configuration
+
+The following directives can be placed in a _.htaccess_ file, or in a `<Directory>` or `<Location>` section within _httpd.conf_.
+
+**AuthType _VAS_**
+
+Enables the _mod_auth_vas_ module during requests on the resource. It permits the module to deny access to the resource depending on the satisfaction of the [Require](http://httpd.apache.org/docs/2.2/mod/core.html#require) directives.
+
+**AuthName _string_**
+
+Optional string to be used in Basic authentication prompts. If not set, the Kerberos realm will be used instead. See also Apache's documentation on [AuthName](http://httpd.apache.org/docs/2.2/mod/core.html#authname).
+
+**AuthVasAuthoritative _[On|Off]_**
+
+If this option is turned Off, mod_auth_vas will perform authorization checks but instead of immediately denying an unauthorized user, other configured authorization modules will be tried.
+
+This option only affects what happens when a user is not authorized. If a user is authorized by mod_auth_vas then they will always be allowed access. The default is _On_.
+
+|| **default**(both on)| AuthVasAuthoritative Off | AuthVasAuthz Off |
+|:-------------:|:-------------:|:-------------:|:-----:|
+|Do mod_auth_vas authorization checks?| yes | yes | no |
+|Try other modules if authorization fails?| no | yes | yes |
