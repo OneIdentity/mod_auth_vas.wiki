@@ -1,11 +1,11 @@
-# Overview
+##  Overview
 
 This guide describes how to install mod_auth_vas Apache authentication module. Step-by-step instructions are given for an example web server setup on various platforms.
 
 The mod_auth_vas module is intended to be compiled from source form for your particular version of Apache HTTPD. This is because the Apache web server's module API changes substantially between different releases and modules compiled for one version of the Apache web server are not guaranteed to function correctly with another. However, One Identity does provide a few pre-compiled mod_auth_vas packages for some of the more popular and stable operating system distributions.
 
-# Installing from RPM
-## SuSE with Apache 2.2.x
+##  Installing from RPM
+###  SuSE with Apache 2.2.x
 This section applies to SuSE, OpenSuSE, and other modern derivations of SuSE with apache2 installed.
 
 1. Use the following command to install the RPMs:
@@ -27,7 +27,7 @@ This section applies to SuSE, OpenSuSE, and other modern derivations of SuSE wit
 
 5. Check _/var/log/apache2/error_log_ for error messages.
 
-## Red Hat with Apache 2.x
+###  Red Hat with Apache 2.x
 This section applies to more recent Red Hat systems with httpd-2.0 installed.
 
 1. Use the following command to install the RPMs:
@@ -45,7 +45,7 @@ This section applies to more recent Red Hat systems with httpd-2.0 installed.
    ```# /etc/init.d/httpd restart```
 5. Check _/var/log/httpd/error_log_ for error messages.
 
-# Installing _mod_auth_vas_ from source
+##  Installing _mod_auth_vas_ from source
 This section applies to any system where an Apache web server, or derivative, is installed.
 
 1. Prerequisites:
@@ -83,7 +83,7 @@ The package will be built and put in the pkg directory, then you can install it 
 7. Restart the Apache server. (Usually _/etc/init.d/httpd restart_ or _/etc/init.d/apache2 restart_)
 As the source is available, you are free to modify and enhance the module. If you extend _mod_auth_vas_ in a way that is likely to be useful to other Authentication Services users, please submit a pull request!
 
-## Compiling for Oracle HTTP Server
+###  Compiling for Oracle HTTP Server
 When running the **configure** script, it is likely that the compiler reported by **apxs** will not work. In that case, re-run **./configure** with CC=gcc at the end of the command-line to override the choice of compiler:
 
    `$ ./configure CC=gcc`
@@ -96,7 +96,7 @@ If you get an error that strict.pm is not found when running **apxs**, consider 
 
 If you get an error loading libdms2.so when starting httpd, set the LD_LIBRARY_PATH environment variable to your ORACLE_HOME/lib directory.
 
-# Installing on a server that is not joined to the domain
+##  Installing on a server that is not joined to the domain
 Running on a server that is not joined to the same domain is not a supported configuration for mod_auth_vas. mod_auth_vas is designed to work on a machine that is joined to the same domain, however many configurations (such as a simple "Require valid-user") usually do work on a machine that is joined to another, untrusted domain or not joined at all. If it does work you might find that some operations are slow or cause more network traffic than when run on a server that is joined to the same domain.
 
 To install _mod_auth_vas_ on a machine that is not joined to the domain, the domain must be set in _/etc/opt/quest/vas/vas.conf_ by adding a line in the "[libdefaults]" section like so:
@@ -108,10 +108,10 @@ To install _mod_auth_vas_ on a machine that is not joined to the domain, the dom
 
 This should be done before executing the **setup-mod_auth_vas** script. All other installation steps are the same, including the requirement of having the Authentication Services package(s) installed.
 
-# Configuring _mod_auth_vas_
+##  Configuring _mod_auth_vas_
 
 After installing mod_auth_vas, you now need to configure the web server to enable it for authentication and authorization on the resources you want protected. The next sections detail this process.
 
-## Per-server configuration
+###  Per-server configuration
 _mod_auth_vas_ understands the following directives when they are used in the httpd.conf file's global and/or <VirtualHost> sections.
 
