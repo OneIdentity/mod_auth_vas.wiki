@@ -29,8 +29,30 @@ The *mod_auth_vas* module allows Apache to perform the server side of web user a
 
 SuSE linux RPM packages of *mod_auth_vas* can be downloaded from the [mod_auth_vas release page](../releases), and installed with YaST at a command prompt:
 
-# yast2 -i mod_auth_vas-ap2x-3.6.8.4.i386.rpm
-Red Hat Linux packages of mod_auth_vas can be downloaded from the mod_auth_vas page, and installed with RPM using the command:
+`#yast2 -i mod_auth_vas-ap2x-3.6.8.4.i386.rpm`
 
-# rpm -i mod_auth_vas-http2x-3.6.8.4.i386.rpm
-Please note that packages of mod_auth_vas are not available for all platforms/apache combinations. For these platforms, please see the next section on compiling the module from source form.
+Red Hat Linux packages of *mod_auth_vas* can be downloaded from the [mod_auth_vas release page](../releases), and installed with RPM using the command:
+
+`# rpm -i mod_auth_vas-http2x-3.6.8.4.i386.rpm`
+
+Please note that packages of *mod_auth_vas* are not available for all platforms/apache combinations. For these platforms, please see the next section on compiling the module from source form.
+
+### From source
+
+For platforms where a binary package is unavailable or fails to install, you must compile the module from source.
+
+The mod_auth_vas module can be compiled from source for most platforms. Start by downloading the source archive from the mod_auth_vas website.
+
+You will need
+
+* The Authentication Services developer kit, vasdev, found in the SDK directory 
+* Apache developer tools (often installed with the Apache web server)
+* A C compiler and other basic Unix development tools
+
+For SuSE Linux, the Apache developer tools are installed by running
+
+`# yast2 -i apache2-devel`
+
+For Red Hat Linux systems, the Apache developer tools are named *httpd-devel* and can be installed through the **yum** tool
+
+Instructions for building the *mod_auth_vas* module:
