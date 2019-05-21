@@ -8,5 +8,5 @@ It is assumed that the Apache web server is installed on your system.  If it is 
 
 For AIX platforms, you can download
 
-* *apache* and apache-devel RPMs from the AIX Toolbox for Linux Applications, or
+* *apache* and *apache-devel* RPMs from the [AIX Toolbox for Linux Applications] (https://www.ibm.com/developerworks/aix/library/aix-toolbox/), or
 * IBM HTTP Server.
