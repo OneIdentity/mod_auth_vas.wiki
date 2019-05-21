@@ -116,36 +116,36 @@ After installing mod_auth_vas, you now need to configure the web server to enabl
 
 _mod_auth_vas_ understands the following directives when they are used in the _httpd.conf_ file's global and/or `<VirtualHost>` sections.
 
-**AuthVasApiDebugLevel _level_**
+###### AuthVasApiDebugLevel _level_  
 
 Debug verbosity levels for the Authentication Services API logging. Debug will be written out to system log under the name mod_auth_vas. Debug levels 0-6. Debug level 3 or higher will include nested logging when an error occurs from the LDAP or KRB5 layers of the API. The default is level 0. (_Since mod_auth_vas 3.6.8.2_)
 
-**AuthVasCacheSize _size_**
+###### AuthVasCacheSize _size_
 
 The number of user objects to keep in mod_auth_vas's user cache. The default is 200. (Since mod_auth_vas 3.6.0)
 
-**AuthVasCacheExpire _time_**
+###### AuthVasCacheExpire _time_
 
 The amount of time (in seconds) after which cached user objects shall be expired from mod_auth_vas's user cache. The default is 60 seconds. (Since mod_auth_vas 3.6.0)
 
-**AuthVasNegGroupCacheSize _size_**
+###### AuthVasNegGroupCacheSize _size_
 
 The number of user objects to keep in mod_auth_vas's negative group cache. The default is 200. (Since mod_auth_vas 3.6.8.4)
 
-**AuthVasNegGroupCacheExpire _time_**
+###### AuthVasNegGroupCacheExpire _time_
 
 The amount of time (in seconds) after which cached invalid group objects shall be expired from mod_auth_vas's negative group cache. The default is 60 seconds. (Since mod_auth_vas 3.6.8.4)
 
-**AuthVasDefaultRealm _realm_**
+###### AuthVasDefaultRealm _realm_
 
 Changes the default Active Directory domain to assume when matching usernames with Require user. The domain defaults to the realm to which the host is joined. The domain is also displayed to users when Basic authentication is being used. Defaults to the domain that Quest Authentication Services is currently using to join the web server host to Active Directory. 
 Note: An Active Directory 'domain' is the same as a Kerberos 'realm', and is usually written in uppercase, e.g EXAMPLE.COM. Active Directory domains should not be confused with DNS domains, although they're usually closely related.
 
-**AuthVasKeytabFile _path_**
+###### AuthVasKeytabFile _path_
 
 The keytab file containing the server's Kerberos credentials. If not set, it is automatically derived from the AuthVasServerPrincipal — usually /etc/opt/quest/vas/HTTP.keytab. (Since mod_auth_vas 3.6.0)
 
-**AuthVasServerPrincipal _principal_**
+###### AuthVasServerPrincipal _principal_
 
 Changes the user principal name (LDAP userPrincipalName) used by the web server. Defaults to HTTP/ which Quest Authentication Services expands to HTTP/hostname@realm, where hostname is the local machine's fully-qualified domain name, and realm is the realm (or domain) to which the host is joined. Normally this directive is not needed.
 
@@ -167,15 +167,15 @@ The above command creates the file _/etc/opt/quest/vas/HTTP.keytab_, which you s
 
 The following directives can be placed in a _.htaccess_ file, or in a `<Directory>` or `<Location>` section within _httpd.conf_.
 
-**AuthType _VAS_**
+###### AuthType _VAS_
 
 Enables the _mod_auth_vas_ module during requests on the resource. It permits the module to deny access to the resource depending on the satisfaction of the [Require](http://httpd.apache.org/docs/2.2/mod/core.html#require) directives.
 
-**AuthName _string_**
+###### AuthName _string_
 
 Optional string to be used in Basic authentication prompts. If not set, the Kerberos realm will be used instead. See also Apache's documentation on [AuthName](http://httpd.apache.org/docs/2.2/mod/core.html#authname).
 
-**AuthVasAuthoritative _[On|Off]_**
+###### AuthVasAuthoritative _[On|Off]_
 
 If this option is turned Off, mod_auth_vas will perform authorization checks but instead of immediately denying an unauthorized user, other configured authorization modules will be tried.
 
@@ -185,3 +185,24 @@ This option only affects what happens when a user is not authorized. If a user i
 |:-------------:|:-------------:|:-------------:|:-----:|
 |Do mod_auth_vas authorization checks?| yes | yes | no |
 |Try other modules if authorization fails?| no | yes | yes |
+
+See also AuthVasAuthz and Apache's documentation on [Authentication, Authorization and Access Control](http://httpd.apache.org/docs/2.2/howto/auth.html).
+
+###### AuthVasAuthz _[On|Off]_
+
+Can be set **Off** to disable mod_auth_vas authorization checks. This might be useful if you want to use both Negotiate (SSO) and Basic (password) authentication, but you want to use another module to do all the authorization checks. For instance this can be used with mod_authz_svn which also has a "Require valid-user" option that bases its authorization decisions on the contents of its AuthzSVNAccessFile. The default is On, meaning mod_auth_vas will provide authorization checks.
+
+See also **AuthVasAuthoritative** and Apache's documentation on [Authentication, Authorization and Access Control](http://httpd.apache.org/docs/2.2/howto/auth.html). (_Since 3.6.0_).
+
+###### AuthVasExportDelegated _[On|Off]_
+
+Stores delegated credentials in a temporary credential cache file on each request. The default setting is Off. The path to the file is supplied in the _KRB5CCNAME _environment variable. Note that the created file is owned by the web server user and may be inaccessible when SUEXEC is active. It is deleted when the request completes.
+
+###### AuthVasLocalizeRemoteUser _[On|Off]_
+
+This option is deprecated. It is equivalent to **AuthVasRemoteUserMap** local. 
+Translates usernames in the _REMOTE_USER_ variable to their local names. The default setting is Off. For example the user _john@EXAMPLE.COM_ would be translated to username **john** if the server is in the EXAMPLE.COM realm. (_Since mod_auth_vas 3.4.0_)
+
+###### AuthVasNTLMErrorDocument _[ default | message | document ]_
+
+_mod_auth_vas_ provides a built-in error page to clients that try NTLM authentication. The error page contains some hints on browser configuration. It can be overridden in a per-directory context in a similar way to Apache's **ErrorDocument** option, namely by specifying a custom error message or URL. For example:
