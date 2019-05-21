@@ -286,3 +286,140 @@ Causes the authorization phase to succeed if the authenticated user is a member 
 Causes the authorization phase to succeed if the authenticated user is within any of the given Active Directory containers named by the distinguished name _dn_. Normally, these are organizational unit names expressed as X.500 distinguished names. For example:
 
 ```Require container "cn=Employees, dc=example, dc=com"```
+
+###### Require valid-user
+
+Causes the authorization phase to succeed if the user was authenticated. Any user that can obtain a ticket for the web service will satisfy this requirement. This allows you to trust all forests and domains that share some kind of trust relationship with the Active Directory server with which your web server host has joined.
+
+See also: [AuthType](http://httpd.apache.org/docs-2.0/mod/core.html#authtype), [Require](http://httpd.apache.org/docs-2.0/mod/core.html#require), [AuthAuthoritative](http://httpd.apache.org/docs-2.0/mod/mod_auth.html#authauthoritative)
+
+## Configuring for virtual hosts
+
+It is common to have a single Apache HTTP server serving multiple different sites for different hostnames. It is called virtual hosting and _mod_auth_vas_ is capable of providing access control for virtual hosts.
+
+###  Setting up a virtual host
+
+There are several steps involved in setting up a virtual host to use _mod_auth_vas_ for single sign-on. The following example assumes a web server with the hostname _server123.example.com_ and with a DNS CNAME alias _www.example.com_. Clients will either access the site as _http://server123.example.com/_ or as _http://www.example.com/_. The server only needs to know that it is called _server123.example.com_, so long as there are servicePrincipalName entries in LDAP matching the names clients will use to access the server.
+
+1. Make sure the HTTP/ service has been created. The simplest way is to run
+
+`# /opt/quest/sbin/setup-mod_auth_vas`
+
+as root. The **setup-mod_auth_vas** script will handle creation of the HTTP/ service account in Active Directory and the local keytab. It won't add any SPN aliases.
+
+You could also manually create the service account using the **vastool service create** command. See the **vastool** manual page for more information.
+
+Once you have created the HTTP/ service account, check what SPNs are attached to it by using vastool attrs:
+
+`$ vastool attrs -s HTTP/server123.example.com servicePrincipalName`
+
+servicePrincipalName: HTTP/server123.example.com
+
+A newly-created service will have just one SPN. Keep a record of the existing servicePrincipalName values for the next step.
+
+2. Add more servicePrincipalName attribute values using the **vastool setattrs** command. You must specify the existing servicePrincipalName values on the command line, otherwise they will be replaced. For example:
+
+`$ vastool attrs -s HTTP/server123.example.com servicePrincipalName`
+servicePrincipalName: HTTP/server123.example.com
+
+`$ vastool setattrs -sm HTTP/server123.example.com servicePrincipalName \
+  HTTP/server123.example.com HTTP/www.example.com`
+
+Attribute changed: servicePrincipalName
+
+Check that the new SPNs have been correctly updated:
+
+`$ vastool attrs -s HTTP/server123.example.com servicePrincipalName`
+
+servicePrincipalName: HTTP/www.example.com
+servicePrincipalName: HTTP/server123.example.com
+
+3. Adjust the Apache configuration files as necessary. This means adding **AuthType VAS** to enable _mod_auth_vas_ for that `<VirtualHost>`, and setting access controls with **Require** directives. _mod_auth_vas_ determines the ServerPrincipalName to use automatically based on the ServerName, which is usually correct. This can be overridden with _mod_auth_vas_'s **AuthVasServerPrincipal** option. The **AuthVasDefaultRealm** option is also useful for cross-domain environments.
+
+```
+<VirtualHost *:80>
+    ServerName www.example.com
+    AuthVasServerPrincipal HTTP/server123.example.com@EXAMPLE.COM
+    AuthVasDefaultRealm EXAMPLE.COM
+</VirtualHost>
+```
+
+### Virtual host troubleshooting tips
+
+* Verify your configuration by running the checking/verification commands from the previous section (vastool attrs and vastool ktutil)
+* If you have recently added the service account, try destroying and re-initialise your credential cache. You may even need to restart your browser or logout and login again.
+
+`$ vastool kdestroy`
+
+`$ vastool kinit`
+
+* On unix, test getting the service tickets manually:
+
+```
+$ vastool kinit -S HTTP/server123.example.com
+$ vastool kinit -S HTTP/www.example.com
+$ vastool klist
+```
+
+* Ensure Apache has read access to the HTTP keytab (/etc/opt/quest/vas/HTTP.keytab). The recommended permissions are 0640 root:apache (where apache is the group the Apache web server runs as)
+* Make sure your browser is configured to perform SPNEGO HTTP authentication (see the How-To guide for detailed instructions).
+
+## Example configuration files
+
+Here is a simple _.htaccess_ that authenticates everyone except anonymous users:
+
+```
+AuthType VAS
+Require valid-user
+```
+
+Here is a more complicated example _.htaccess_:
+
+```
+AuthType VAS
+Require user alice bob alice@ELSEWHERE.COM
+Require group finance
+Require group it
+Require group "Domain Admins"
+Require container "ou=Sales, dc=example, dc=com"
+
+AuthVasUseBasic on
+```
+
+If the server is joined to the EXAMPLE.COM domain, then the directives above allow the following users to access files in the directory:
+
+* a user with the principal name alice@EXAMPLE.COM
+* a user with the principal name bob@EXAMPLE.COM
+* a user with the principal name alice@ELSEWHERE.COM
+* anyone in the Unix-enabled AD groups finance or it
+* anyone from the Active Directory group Domain Admins
+* anyone from the org-unit OU=Sales,DC=Example,DC=COM
+
+The last line (**AuthVasUseBasic _on_**) enables the insecure 'Basic' authentication fallback, and should only be used with HTTPS.
+
+Here are example fragments for _httpd.conf_:
+
+```
+AuthVasDefaultRealm EXAMPLE2.COM
+<Directory "/srv/www/mytestdir">
+    AllowOverride All
+    AuthType VAS 
+</Directory>
+```
+
+```
+<VirtualHost *:80>
+    ServerName www.example.com
+    AuthVasDefaultRealm EXAMPLE.COM
+    AuthVasServerPrincipal HTTP/www.example.com@EXAMPLE.COM
+</VirtualHost>
+```
+
+The first line changes the default realm, used by the Require user directive. The `<VirtualHost>` section gives an example of how different service keys can be used.
+
+## Known Limitations
+
+The following are known limitations with mod_auth_vas:
+
+* If the server is unable to obtain a service key on startup (perhaps because of clock skew), then VAS authentication will continue to fail until the web server is restarted.
+* Users of older versions of Internet Explorer will be prompted for their password twice, as IE attempts NTLM before falling back to Basic. This can sometimes be reduced by only enabling Negotiate auth for internal networks using the **AuthVasUseNegotiate** option.
