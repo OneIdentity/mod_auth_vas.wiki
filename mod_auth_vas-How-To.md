@@ -210,3 +210,5 @@ The meaning of the Mozilla preferences are as follows:
 
 Chrome must be started with the following command line argument: --auth-server-whitelist="*.domain.com" With "domain.com" being the domain where you wish to perform single sign-on.
 
+![Chrome - startup](cmd_chrome.png)
+
