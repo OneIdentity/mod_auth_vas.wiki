@@ -153,3 +153,31 @@ You will need to find out where your web server's *DocumentRoot* directory is. T
 There will be no need to restart the web server after making these changes. The web server will need to be able to access the *protected/* directory and the *hello.html* file. Use the *chmod* and/or *chown* commands to make sure it can.
 
 At this point, you should have a running web server on a Authentication Services-enabled host with access to the */protected* resource requiring authentication.
+
+## Configuring the web browser for single sign-on
+
+This section explains how to configure your Unix and Windows web browsers to use Windows Integrated Authentication to automatically authenticated to the web browser. The first section is on the Mozilla-based browsers, and the second section is on Internet Explorer.
+
+### Firefox
+
+This section assumes you have one of the Mozilla-based browsers, such as Firefox.
+
+1. Type in the URL about:config and manually change the browser's "Negotiate auth" preferences.
+
+
+The meaning of the Mozilla preferences are as follows:
+
+###### network.negotiate-auth.gsslib
+
+   The GSSAPI library to use, not required on Windows, and generally set to /opt/quest/lib/libvas-gssapi.so (or /opt/quest/lib64/libvas-gssapi.so on x86-64 systems) on Unix/Linux.
+
+###### network.negotiate-auth.using-native-gsslib
+
+   Whether to use the browser's GSSAPI implementation. Should be disabled on Unix/Linux, and enabled (default) on Windows.
+
+###### network.negotiate-auth.trusted-uris
+
+   URIs to attempt GSSAPI Negotiate authentication with. Set this to a comma-separated list of sites to automatically authenticate to, for example https://, vintela.com will enable Negotiate authentication for all secure servers and all sites in the vintela.com domain. Note that the URI used to match this setting is the exact requested URI (as shown in the address bar) — not necessarily the fully-qualified hostname.
+
+###### network.negotiate-auth.delegation-uris
+   URIs to delegate credentials to. Same syntax as above.
