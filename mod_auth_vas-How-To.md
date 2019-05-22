@@ -205,3 +205,8 @@ The meaning of the Mozilla preferences are as follows:
 3. Verify that Integrated Windows Authentication is active by visiting the *Advanced* tab of the *Internet Options* panel. The checkbox is found near the very end of the list as shown in the figure below. Changing this option requires you to restart the browser (close all its windows) to take effect.
 
    ![IE - Integrate Auth](iexplore_integrated_auth.png)
+
+### Google Chrome
+
+Chrome must be started with the following command line argument: --auth-server-whitelist="*.domain.com" With "domain.com" being the domain where you wish to perform single sign-on.
+
