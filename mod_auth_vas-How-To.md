@@ -78,7 +78,7 @@ The configure script checks that the module can be built. It should complete suc
 
 3. Start the module compile (requires GNU make)
 
-`$ make`
+   `$ make`
 
 4. Install the module (as root)
 
