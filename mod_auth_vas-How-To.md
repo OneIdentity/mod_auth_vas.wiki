@@ -188,7 +188,7 @@ The meaning of the Mozilla preferences are as follows:
 
    If the browser is not treating the web server as trusted, follow these steps. Open the *Internet Options* control panel from *Start* → *Settings* → *Control Panel* → *Internet Options* (or *Tools* → *Internet Options* in IE). Go to the *Security* tab and select *Trusted* sites. Click the *Sites* button and add the hostnames (or domain names) of the web servers. The figure below shows an entire domain (vintela.com) being added. It is safe (and recommended) to untick the option labeled *Require server verification (https:)* for *all sites in this zone*.
 
-![IE - Trusted Sites](iexplore_trusted_sites.png)
+   ![IE - Trusted Sites](iexplore_trusted_sites.png)
 
    Click the Add button after entering in each name.
 
@@ -200,8 +200,8 @@ The meaning of the Mozilla preferences are as follows:
 
    There is an option called *Protected Mode*. *Protected Mode* does not affect Negotiate authentication with mod_auth_vas.
 
-![IE - Security Settings](iexplore_security_settings.png)
+   ![IE - Security Settings](iexplore_security_settings.png)
 
 3. Verify that Integrated Windows Authentication is active by visiting the *Advanced* tab of the *Internet Options* panel. The checkbox is found near the very end of the list as shown in the figure below. Changing this option requires you to restart the browser (close all its windows) to take effect.
 
-![IE - Integrate Auth](iexplore_integrated_auth.png)
+   ![IE - Integrate Auth](iexplore_integrated_auth.png)
