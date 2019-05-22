@@ -111,3 +111,45 @@ Instructions for building the *mod_auth_vas* module:
    `# /etc/init.d/httpd restart`
 
 At this point, you will have a web server with the *mod_auth_vas* module loaded, but with no specific directories being protected.
+
+## Configuring the web server for single sign-on
+
+This section provides a step-by-step guide for setting up a simple protected directory. More detailed instructions are available from the [mod_auth_vas installation guide](mod_auth_vas-Installation). When complete, the web server's public directory structure will look like this:
+
+```
+   DocumentRoot/
+       protected/
+           .htaccess
+           hello.html
+```
+
+You will need to find out where your web server's *DocumentRoot* directory is. This can be determined by looking for the *DocumentRoot* directive in the *httpd.conf* configuration file.
+
+1. Create the protected directory
+
+   ```
+   # cd DocumentRoot
+   # mkdir protected
+   # cd protected
+   ```
+
+2. Create a text file called *.htaccess* inside the protected directory, and enter the following lines:
+
+   Set AuthType VAS4 for apache 2.4 and VAS for apache 2.2
+
+   ```
+   <Files "*">
+       AuthType VAS
+       Require valid-user
+   </Files>
+   ```
+
+   The *valid-user* directive refers to any user with an Active Directory account.
+
+3. Create the hello.html file in the directory, and place in it a simple greeting:
+
+   Hello, world!
+
+There will be no need to restart the web server after making these changes. The web server will need to be able to access the *protected/* directory and the *hello.html* file. Use the *chmod* and/or *chown* commands to make sure it can.
+
+At this point, you should have a running web server on a Authentication Services-enabled host with access to the */protected* resource requiring authentication.
