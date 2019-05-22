@@ -164,6 +164,9 @@ This section assumes you have one of the Mozilla-based browsers, such as Firefox
 
 1. Type in the URL about:config and manually change the browser's "Negotiate auth" preferences.
 
+![FF - Changes](ff-changes.png)
+
+![FF - Native](ff-native.png)
 
 The meaning of the Mozilla preferences are as follows:
 
