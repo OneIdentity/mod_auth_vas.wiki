@@ -59,22 +59,22 @@ Instructions for building the *mod_auth_vas* module:
 
 1. Extract the source archive, using this command:
 
-`$ gunzip -c mod_auth_vas-3.6.8.4.tar.gz | tar xf -`
+   `$ gunzip -c mod_auth_vas-3.6.8.4.tar.gz | tar xf -`
 
-This will create a directory called mod_auth_vas-3.6.8.4.
+   This will create a directory called mod_auth_vas-3.6.8.4.
 
 2. Invoke the *configure* script:
 
-```
-$ cd mod_auth_vas-3.6.8.4
-$ ./configure
-```
+   ```
+   $ cd mod_auth_vas-3.6.8.4
+   $ ./configure
+   ```
 
-The configure script checks that the module can be built. It should complete successfully with a line such as
+   The configure script checks that the module can be built. It should complete successfully with a line such as
 
-`config.status: creating Makefile`
+   `config.status: creating Makefile`
 
-(Any errors creating files in the test subdirectory can be ignored.)
+   (Any errors creating files in the test subdirectory can be ignored.)
 
 3. Start the module compile (requires GNU make)
 
@@ -82,32 +82,32 @@ The configure script checks that the module can be built. It should complete suc
 
 4. Install the module (as root)
 
-`# make install APXS_ACTIVATE=-a`
+   `# make install APXS_ACTIVATE=-a`
 
-The **APXS_ACTIVATE=-a** option causes the module to be enabled by adding it into the Apache configuration file (usually */etc/apache2/httpd.conf* or */etc/httpd/httpd.conf*).
-`
-In mod_auth_vas the line added will appear similar to this:
-LoadModule auth_vas_module /usr/lib/apache2/modules/mod_auth_vas.so
+   The **APXS_ACTIVATE=-a** option causes the module to be enabled by adding it into the Apache configuration file (usually */etc/apache2/httpd.conf* or */etc/httpd/httpd.conf*).
+   `
+   In mod_auth_vas the line added will appear similar to this:
+   LoadModule auth_vas_module /usr/lib/apache2/modules/mod_auth_vas.so
 
-In mod_auth_vas_4 the line added will appear similar to this:
-LoadModule auth_vas_module4 /usr/lib/apache2/modules/mod_auth_vas4.so
-`
+   In mod_auth_vas_4 the line added will appear similar to this:
+   LoadModule auth_vas_module4 /usr/lib/apache2/modules/mod_auth_vas4.so
+   `
 
 5. Create an HTTP service account and set file permissions (as root):
 
-`# sh ./setup-mod_auth_vas`
+   `# sh ./setup-mod_auth_vas`
 
 6. Restart the web server
 
-For SuSE Linux, use one of these commands:
+   For SuSE Linux, use one of these commands:
 
-```
-# /etc/init.d/apache restart
-# /etc/init.d/apache2 restart
-```
+   ```
+   # /etc/init.d/apache restart
+   # /etc/init.d/apache2 restart
+   ```
 
-For Red Hat Linux, use
+   For Red Hat Linux, use
 
-`# /etc/init.d/httpd restart`
+   `# /etc/init.d/httpd restart`
 
 At this point, you will have a web server with the *mod_auth_vas* module loaded, but with no specific directories being protected.
