@@ -4,7 +4,7 @@ This guide describes how to install mod_auth_vas4 Apache authentication module. 
 
 The mod_auth_vas4 module is intended to be compiled from source form for your particular version of Apache HTTPD. This is because the Apache web server's module API changes substantially between different releases and modules compiled for one version of the Apache web server are not guaranteed to function correctly with another. However, One Identity does provide a few pre-compiled mod_auth_vas4 packages for some of the more popular and stable operating system distributions.
 
-##  Installing _mod_auth_vas_ from source
+##  Installing _mod_auth_vas4_ from source
 This section applies to any system where an Apache 2.4 web server, or derivative, is installed.
 
 1. Prerequisites:
@@ -16,8 +16,8 @@ This section applies to any system where an Apache 2.4 web server, or derivative
 2.  Download the source package, mod_auth_vas-[version].tar.gz
 3.  Unpack and build the source package:
    ```
-   $ gzip -dc < mod_auth_vas-3.6.8.4.tar.gz | tar fx -
-   $ cd mod_auth_vas-3.6.8.4
+   $ gzip -dc < mod_auth_vas-4.0.2.3.tar.gz | tar fx -
+   $ cd mod_auth_vas-4.0.2.3
    $ ./configure
    $ make
    ```
@@ -40,7 +40,7 @@ The package will be built and put in the pkg directory, then you can install it 
    You may need to use the -a and -c options to specify the location of apxs and Apache's config file. Run /opt/quest/sbin/setup-mod_auth_vas4 -h for details. It is safe to run setup-mod_auth_vas4 more than once, for example to review the state of the service account.
 
 7. Restart the Apache server. (Usually _/etc/init.d/httpd restart_ or _/etc/init.d/apache2 restart_)
-As the source is available, you are free to modify and enhance the module. If you extend _mod_auth_vas_ in a way that is likely to be useful to other Authentication Services users, please submit a pull request!
+As the source is available, you are free to modify and enhance the module. If you extend _mod_auth_vas4_ in a way that is likely to be useful to other Authentication Services users, please submit a pull request!
 
 #### Compiling issues
 A common compile issue when building MAV is `mod_auth_vas4.c:48:25: error: gssapi_krb5.h: No such file or directory` This can be fixed by adding `CPPFLAGS=-I/opt/quest/bin/gssapi` to end of your configure line.
@@ -68,7 +68,7 @@ To install _mod_auth_vas4_ on a machine that is not joined to the domain, the do
   default_realm = EXAMPLE.COM
 ```
 
-This should be done before executing the **setup-mod_auth_vas** script. All other installation steps are the same, including the requirement of having the Authentication Services package(s) installed.
+This should be done before executing the **setup-mod_auth_vas4** script. All other installation steps are the same, including the requirement of having the Authentication Services package(s) installed.
 
 ##  Configuring _mod_auth_vas4_
 
@@ -161,20 +161,20 @@ Optional string to be used in Basic authentication prompts. If not set, the Kerb
 
 ###### AuthVasAuthoritative _[On|Off]_
 
-If this option is turned Off, mod_auth_vas will perform authorization checks but instead of immediately denying an unauthorized user, other configured authorization modules will be tried.
+If this option is turned Off, mod_auth_vas4 will perform authorization checks but instead of immediately denying an unauthorized user, other configured authorization modules will be tried.
 
-This option only affects what happens when a user is not authorized. If a user is authorized by mod_auth_vas then they will always be allowed access. The default is _On_.
+This option only affects what happens when a user is not authorized. If a user is authorized by mod_auth_vas4 then they will always be allowed access. The default is _On_.
 
 || **default**(both on)| AuthVasAuthoritative Off | AuthVasAuthz Off |
 |:-------------:|:-------------:|:-------------:|:-----:|
-|Do mod_auth_vas authorization checks?| yes | yes | no |
+|Do mod_auth_vas4 authorization checks?| yes | yes | no |
 |Try other modules if authorization fails?| no | yes | yes |
 
 See also AuthVasAuthz and Apache's documentation on [Authentication, Authorization and Access Control](http://httpd.apache.org/docs/2.2/howto/auth.html).
 
 ###### AuthVasAuthz _[On|Off]_
 
-Can be set **Off** to disable mod_auth_vas authorization checks. This might be useful if you want to use both Negotiate (SSO) and Basic (password) authentication, but you want to use another module to do all the authorization checks. For instance this can be used with mod_authz_svn which also has a "Require valid-user" option that bases its authorization decisions on the contents of its AuthzSVNAccessFile. The default is On, meaning mod_auth_vas will provide authorization checks.
+Can be set **Off** to disable mod_auth_vas4 authorization checks. This might be useful if you want to use both Negotiate (SSO) and Basic (password) authentication, but you want to use another module to do all the authorization checks. For instance this can be used with mod_authz_svn which also has a "Require valid-user" option that bases its authorization decisions on the contents of its AuthzSVNAccessFile. The default is On, meaning mod_auth_vas4 will provide authorization checks.
 
 See also **AuthVasAuthoritative** and Apache's documentation on [Authentication, Authorization and Access Control](http://httpd.apache.org/docs/2.2/howto/auth.html). (_Since 3.6.0_).
 
@@ -182,14 +182,9 @@ See also **AuthVasAuthoritative** and Apache's documentation on [Authentication,
 
 Stores delegated credentials in a temporary credential cache file on each request. The default setting is Off. The path to the file is supplied in the _KRB5CCNAME _environment variable. Note that the created file is owned by the web server user and may be inaccessible when SUEXEC is active. It is deleted when the request completes.
 
-###### AuthVasLocalizeRemoteUser _[On|Off]_
-
-This option is deprecated. It is equivalent to **AuthVasRemoteUserMap** local. 
-Translates usernames in the _REMOTE_USER_ variable to their local names. The default setting is Off. For example the user _john@EXAMPLE.COM_ would be translated to username **john** if the server is in the EXAMPLE.COM realm. (_Since mod_auth_vas 3.4.0_)
-
 ###### AuthVasNTLMErrorDocument _[ default | message | document ]_
 
-_mod_auth_vas_ provides a built-in error page to clients that try NTLM authentication. The error page contains some hints on browser configuration. It can be overridden in a per-directory context in a similar way to Apache's [ErrorDocument](http://httpd.apache.org/docs/2.2/mod/core.html#ErrorDocument)option, namely by specifying a custom error message or URL. For example:
+_mod_auth_vas4_ provides a built-in error page to clients that try NTLM authentication. The error page contains some hints on browser configuration. It can be overridden in a per-directory context in a similar way to Apache's [ErrorDocument](http://httpd.apache.org/docs/2.2/mod/core.html#ErrorDocument)option, namely by specifying a custom error message or URL. For example:
 
 ```
 AuthVasNTLMErrorDocument default
@@ -258,18 +253,33 @@ Support for subnet-specific Negotiation was added in mod_auth_vas 3.5.0. Prior t
 
 Causes the authorization phase to succeed if the authenticated user principal name matches any of the given user principal names. An example of a user principal name is john@EXAMPLE.COM. Each _upn _may also be a simple username, in which case the default realm (see **AuthVasDefaultRealm**) will be automatically appended.
 
+Can also use usernames that are found in the [AuthUserFile](http://httpd.apache.org/docs/2.4/mod/mod_authn_file.html#authuserfile) when **file** is listed as one of the providers in [AuthVasProvider](http://rc.quest.com/topics/mod_auth_vas4/install.php#AuthVasProvider). See Apache's 2.4 documentation on [AuthUserFile](http://httpd.apache.org/docs/2.4/mod/mod_authn_file.html#authuserfile).
+
 ###### Require group _group..._
 
 Causes the authorization phase to succeed if the authenticated user is a member of any of the Active Directory groups named. Group names containing spaces should be quoted with double quotes.
 
+See Apache's 2.4 documentation on [AuthGroupFile](http://httpd.apache.org/docs/2.4/mod/mod_authz_groupfile.html#authgroupfile).
+
 ###### Require unix-group _group..._
 
-Causes the authorization phase to succeed if the authenticated user is a member of any of the unix groups. (_Since mod_auth_vas 3.3.0_)
+Causes the authorization phase to succeed if the authenticated user is a member of any the listed unix groups. Unix groups can consist of both local unix groups and Active Directory Unix enabled groups.
 
-###### Require container _dn..._
-Causes the authorization phase to succeed if the authenticated user is within any of the given Active Directory containers named by the distinguished name _dn_. Normally, these are organizational unit names expressed as X.500 distinguished names. For example:
+**unix-group** is a VAS4 AuthType specific authorization provider. (Since mod_auth_vas 3.3.0)
 
-```Require container "cn=Employees, dc=example, dc=com"```
+###### Require ad-group *Active Directory group*...
+Causes the authorization phase to succeed if the authenticated user is a member of any of the Active Directory groups named. Group names containing spaces should be quoted with double quotes.
+
+**ad-group** is a VAS4 AuthType specific authorization provider. (Since mod_auth_vas 4.0.0)
+
+###### Require ad-dn *dn*...
+Causes the authorization phase to succeed if the authenticated user is within any of the given Active Directory containers named by the distinguished name dn. Normally, these are organizational unit names expressed as X.500 distinguished names.
+
+ad-dn is a VAS4 AuthType specific authorization provider. (Since mod_auth_vas 4.0.0)
+
+
+For example:
+`Require ad-dn "cn=Employees, dc=example, dc=com"`
 
 ###### Require valid-user
 
@@ -279,15 +289,15 @@ See also: [AuthType](http://httpd.apache.org/docs-2.0/mod/core.html#authtype), [
 
 ## Configuring for virtual hosts
 
-It is common to have a single Apache HTTP server serving multiple different sites for different hostnames. It is called virtual hosting and _mod_auth_vas_ is capable of providing access control for virtual hosts.
+It is common to have a single Apache HTTP server serving multiple different sites for different hostnames. It is called virtual hosting and _mod_auth_vas4_ is capable of providing access control for virtual hosts.
 
 ###  Setting up a virtual host
 
-There are several steps involved in setting up a virtual host to use _mod_auth_vas_ for single sign-on. The following example assumes a web server with the hostname _server123.example.com_ and with a DNS CNAME alias _www.example.com_. Clients will either access the site as _http://server123.example.com/_ or as _http://www.example.com/_. The server only needs to know that it is called _server123.example.com_, so long as there are servicePrincipalName entries in LDAP matching the names clients will use to access the server.
+There are several steps involved in setting up a virtual host to use _mod_auth_vas4_ for single sign-on. The following example assumes a web server with the hostname _server123.example.com_ and with a DNS CNAME alias _www.example.com_. Clients will either access the site as _http://server123.example.com/_ or as _http://www.example.com/_. The server only needs to know that it is called _server123.example.com_, so long as there are servicePrincipalName entries in LDAP matching the names clients will use to access the server.
 
 1. Make sure the HTTP/ service has been created. The simplest way is to run
 
-`# /opt/quest/sbin/setup-mod_auth_vas`
+`# /opt/quest/sbin/setup-mod_auth_vas4`
 
 as root. The **setup-mod_auth_vas** script will handle creation of the HTTP/ service account in Active Directory and the local keytab. It won't add any SPN aliases.
 
@@ -318,7 +328,7 @@ Check that the new SPNs have been correctly updated:
 servicePrincipalName: HTTP/www.example.com
 servicePrincipalName: HTTP/server123.example.com
 
-3. Adjust the Apache configuration files as necessary. This means adding **AuthType VAS** to enable _mod_auth_vas_ for that `<VirtualHost>`, and setting access controls with **Require** directives. _mod_auth_vas_ determines the ServerPrincipalName to use automatically based on the ServerName, which is usually correct. This can be overridden with _mod_auth_vas_'s **AuthVasServerPrincipal** option. The **AuthVasDefaultRealm** option is also useful for cross-domain environments.
+3. Adjust the Apache configuration files as necessary. This means adding **AuthType VAS4** to enable _mod_auth_vas4_ for that `<VirtualHost>`, and setting access controls with **Require** directives. _mod_auth_vas4_ determines the ServerPrincipalName to use automatically based on the ServerName, which is usually correct. This can be overridden with _mod_auth_vas4_'s **AuthVasServerPrincipal** option. The **AuthVasDefaultRealm** option is also useful for cross-domain environments.
 
 ```
 <VirtualHost *:80>
@@ -330,7 +340,7 @@ servicePrincipalName: HTTP/server123.example.com
 
 ### Virtual host troubleshooting tips
 
-* Verify your configuration by running the checking/verification commands from the previous section (vastool attrs and vastool ktutil)
+* Verify your configuration by running the checking/verification commands from the previous section (**vastool attrs** and v**astool ktutil**)
 * If you have recently added the service account, try destroying and re-initialise your credential cache. You may even need to restart your browser or logout and login again.
 
 `$ vastool kdestroy`
@@ -353,14 +363,14 @@ $ vastool klist
 Here is a simple _.htaccess_ that authenticates everyone except anonymous users:
 
 ```
-AuthType VAS
+AuthType VAS4
 Require valid-user
 ```
 
 Here is a more complicated example _.htaccess_:
 
 ```
-AuthType VAS
+AuthType VAS4
 Require user alice bob alice@ELSEWHERE.COM
 Require group finance
 Require group it
@@ -403,7 +413,7 @@ The first line changes the default realm, used by the Require user directive. Th
 
 ## Known Limitations
 
-The following are known limitations with mod_auth_vas:
+The following are known limitations with mod_auth_vas4:
 
 * If the server is unable to obtain a service key on startup (perhaps because of clock skew), then VAS authentication will continue to fail until the web server is restarted.
 * Users of older versions of Internet Explorer will be prompted for their password twice, as IE attempts NTLM before falling back to Basic. This can sometimes be reduced by only enabling Negotiate auth for internal networks using the **AuthVasUseNegotiate** option.
