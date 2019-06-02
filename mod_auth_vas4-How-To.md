@@ -23,25 +23,25 @@ For Oracle Solaris systems, please refer to
 
 ## Installing the Quest Authentication Services module for Apache
 
-The *mod_auth_vas* module allows Apache to perform the server side of web user authentication. This module should be installed after the web server. These instructions assume you have Quest Authentication Services installed on the same server as the Apache web server runs.
+The *mod_auth_vas4* module allows Apache to perform the server side of web user authentication. This module should be installed after the web server. These instructions assume you have Quest Authentication Services installed on the same server as the Apache web server runs.
 
 ### From a package
 
-SuSE linux RPM packages of *mod_auth_vas* can be downloaded from the [mod_auth_vas release page](../releases), and installed with YaST at a command prompt:
+SuSE linux RPM packages of *mod_auth_vas4* can be downloaded from the [mod_auth_vas release page](../releases), and installed with YaST at a command prompt:
 
-`#yast2 -i mod_auth_vas-ap2x-3.6.8.4.i386.rpm`
+`#yast2 -i mod_auth_vas-ap2x-4.0.2.3.i386.rpm`
 
-Red Hat Linux packages of *mod_auth_vas* can be downloaded from the [mod_auth_vas release page](../releases), and installed with RPM using the command:
+Red Hat Linux packages of *mod_auth_vas4* can be downloaded from the [mod_auth_vas release page](../releases), and installed with RPM using the command:
 
-`# rpm -i mod_auth_vas-http2x-3.6.8.4.i386.rpm`
+`# rpm -i mod_auth_vas-http2x-4.0.2.3.i386.rpm`
 
-Please note that packages of *mod_auth_vas* are not available for all platforms/apache combinations. For these platforms, please see the next section on compiling the module from source form.
+Please note that packages of *mod_auth_vas4* are not available for all platforms/apache combinations. For these platforms, please see the next section on compiling the module from source form.
 
 ### From source
 
 For platforms where a binary package is unavailable or fails to install, you must compile the module from source.
 
-The mod_auth_vas module can be compiled from source for most platforms. Start by downloading the source archive from the mod_auth_vas website.
+The mod_auth_vas4 module can be compiled from source for most platforms. Start by downloading the source archive from the mod_auth_vas4 website.
 
 You will need
 
@@ -55,18 +55,18 @@ For SuSE Linux, the Apache developer tools are installed by running
 
 For Red Hat Linux systems, the Apache developer tools are named *httpd-devel* and can be installed through the **yum** tool
 
-Instructions for building the *mod_auth_vas* module:
+Instructions for building the *mod_auth_vas4* module:
 
 1. Extract the source archive, using this command:
 
-   `$ gunzip -c mod_auth_vas-3.6.8.4.tar.gz | tar xf -`
+   `$ gunzip -c mod_auth_vas-4.0.2.3.tar.gz | tar xf -`
 
-   This will create a directory called mod_auth_vas-3.6.8.4.
+   This will create a directory called mod_auth_vas-4.0.2.3.
 
 2. Invoke the *configure* script:
 
    ```
-   $ cd mod_auth_vas-3.6.8.4
+   $ cd mod_auth_vas-4.0.2.3
    $ ./configure
    ```
 
@@ -95,7 +95,7 @@ Instructions for building the *mod_auth_vas* module:
 
 5. Create an HTTP service account and set file permissions (as root):
 
-   `# sh ./setup-mod_auth_vas`
+   `# sh ./setup-mod_auth_vas4`
 
 6. Restart the web server
 
@@ -114,7 +114,7 @@ At this point, you will have a web server with the *mod_auth_vas* module loaded,
 
 ## Configuring the web server for single sign-on
 
-This section provides a step-by-step guide for setting up a simple protected directory. More detailed instructions are available from the [mod_auth_vas installation guide](mod_auth_vas-Installation). When complete, the web server's public directory structure will look like this:
+This section provides a step-by-step guide for setting up a simple protected directory. More detailed instructions are available from the [mod_auth_vas4 installation guide](mod_auth_vas4-Installation). When complete, the web server's public directory structure will look like this:
 
 ```
    DocumentRoot/
